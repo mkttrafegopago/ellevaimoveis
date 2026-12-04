@@ -2,7 +2,7 @@
 
 Site estático (abrir `index.html` no Chrome ou publicar na Vercel) que gera:
 
-- **Cards 4x5 (1080×1350)** no modelo **Teste 01** (foto inteira, barra azul arredondada) ou **Teste 02** (onda branca, preço em caixa azul);
+- **Cards 4x5 (1080×1350)** no modelo **Modelo 01** (foto inteira, barra azul arredondada) ou **Modelo 02** (onda branca, preço em caixa azul);
 - **Stories 9x16 (1080×1920)** com 3 fotos cada;
 - **Vídeo MP4** dos stories (Chrome/Edge).
 
