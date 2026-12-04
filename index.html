@@ -457,8 +457,9 @@ function drawStoryT2(d,ph){
   /* título com fundo por linha */
   x.font='700 46px Poppins';spacing(x,'-0.2px');const ls=wrap(x,d.titulo.toUpperCase(),980).slice(0,3);
   x.textAlign='center';x.textBaseline='middle';
-  ls.forEach((l,i)=>{const w=x.measureText(l).width+24,y=112+i*58;rr(x,540-w/2,y,w,58,20);x.fillStyle='rgba(236,238,243,.86)';x.fill()});
-  ls.forEach((l,i)=>{x.fillStyle='#34363b';x.fillText(l,540,112+i*58+31)});
+  const ty=501-ls.length*58/2; /* centralizado na divisa entre a 1ª e a 2ª foto */
+  ls.forEach((l,i)=>{const w=x.measureText(l).width+24,y=ty+i*58;x.save();x.shadowColor='rgba(0,0,0,.18)';x.shadowBlur=14;x.shadowOffsetY=4;rr(x,540-w/2,y,w,58,20);x.fillStyle='rgba(236,238,243,.94)';x.fill();x.restore()});
+  ls.forEach((l,i)=>{x.fillStyle='#34363b';x.fillText(l,540,ty+i*58+31)});
   spacing(x,'0px');
   /* local e preço */
   const Y=o+20;
