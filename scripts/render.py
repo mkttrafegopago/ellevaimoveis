@@ -19,7 +19,7 @@ OUTPUT = ROOT / "output"
 
 def fill(template: str, dados: dict) -> str:
     for chave, valor in dados.items():
-        if chave == "foto":
+        if chave.startswith("foto"):
             valor = (ROOT / valor).as_uri()
         else:
             valor = html.escape(str(valor))
