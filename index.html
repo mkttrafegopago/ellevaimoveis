@@ -178,7 +178,8 @@ footer{max-width:1100px;margin:0 auto;padding:10px 16px 60px;text-align:center}
 <section class="step locked" id="s7">
   <div class="sh"><div class="num">7</div><h3>Stories 9x16 (1080×1920)</h3><span class="badge">Pendente</span></div>
   <p class="hint">Cada story usa <b>3 fotos</b> (as mesmas dos cards 4x5, na mesma ordem). Se sobrar foto, o último story é completado com a 1ª e/ou a 2ª foto.</p>
-  <div class="row" style="margin-top:0"><button class="primary" id="b7">Gerar stories</button><span class="status" id="m7"></span></div>
+  <div class="row" style="margin-top:0"><label style="min-width:300px">Modelo do story<select id="f_smodelo"><option value="t1">Teste 01 · barra azul no meio</option><option value="t2">Teste 02 · onda branca, frase entre as fotos</option></select></label></div>
+  <div class="row"><button class="primary" id="b7">Gerar stories</button><span class="status" id="m7"></span></div>
   <div class="sgrid" id="grid7"></div>
   <div id="ctl7" hidden>
     <div class="row"><button class="ok" id="v7">✔ Validar stories</button><button class="warn" id="e7">✎ Relatar erro</button></div>
@@ -188,7 +189,7 @@ footer{max-width:1100px;margin:0 auto;padding:10px 16px 60px;text-align:center}
 
 <section class="step locked" id="s8">
   <div class="sh"><div class="num">8</div><h3>Download dos stories</h3><span class="badge">Pendente</span></div>
-  <p class="hint">PNG 1080×1920 px, nomeados <code>card-9x16-NN-CÓDIGO.png</code>.</p>
+  <p class="hint">PNG 1080×1920 px, nomeados <code>card-9x16-NN-CÓDIGO-MODELO.png</code>.</p>
   <div class="row" style="margin-top:0"><button class="primary" id="zip8">⬇ Baixar todos os stories (ZIP)</button><span class="status" id="m8"></span></div>
   <div class="dl" id="dl8"></div>
 </section>
@@ -358,7 +359,7 @@ $('b1').onclick=()=>{
   const d=readData();const miss=[];
   if(!d.codRaw)miss.push('código');if(!d.bairro)miss.push('bairro');if(!d.m2)miss.push('m²');if(!d.dorm)miss.push('dormitórios');if(!d.vagas)miss.push('vagas');if(d.preco==='R$ ,00')miss.push('preço');if(!d.titulo)miss.push('título');if(!d.cidade)miss.push('cidade');
   if(miss.length){$('m1').textContent='Preencha: '+miss.join(', ');return}
-  $('m1').textContent='';S.data=d;reset('s2');mark('s1','Confirmado ✓');unlock('s2');
+  $('m1').textContent='';S.data=d;$('f_smodelo').value=d.modelo;reset('s2');mark('s1','Confirmado ✓');unlock('s2');
   if(S.cover){S.cover=S.cover;afterCover()}
 };
 /* Exemplo (teste) */
@@ -476,7 +477,9 @@ function drawStoryT2(d,ph){
   rr(x,43,1808,994,64,32);x.fillStyle='#1a2e5e';x.fill();x.fillStyle='#fff';x.textAlign='center';x.font='500 30px Montserrat';spacing(x,'1.6px');x.fillText('Clique no botão abaixo para saber mais informações!',540,1841);spacing(x,'0px');
   return c;
 }
-function drawStory(d,ph){return d.modelo==='t2'?drawStoryT2(d,ph):drawStoryT1(d,ph)}
+const storyModelo=()=>$('f_smodelo').value;
+const modeloNome=m=>m==='t2'?'teste02':'teste01';
+function drawStory(d,ph){return storyModelo()==='t2'?drawStoryT2(d,ph):drawStoryT1(d,ph)}
 function drawStoryT1(d,ph){
   const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.fillStyle='#1a2e5e';x.fillRect(0,0,W,H);
@@ -512,7 +515,7 @@ $('b7').onclick=async()=>{
   await fonts();
   const gs=storyGroups();STORIES=gs.map(g=>drawStory(S.data,g));
   $('grid7').innerHTML='';
-  STORIES.forEach((c,i)=>{const w=document.createElement('div');w.className='pc';w.innerHTML='<small>card-9x16-'+String(i+1).padStart(2,'0')+'-'+S.data.codRaw+'</small>';const cv=document.createElement('canvas');cv.className='pv';cv.width=1080;cv.height=1920;cv.getContext('2d').drawImage(c,0,0);w.appendChild(cv);$('grid7').appendChild(w)});
+  STORIES.forEach((c,i)=>{const w=document.createElement('div');w.className='pc';w.innerHTML='<small>card-9x16-'+String(i+1).padStart(2,'0')+'-'+S.data.codRaw+'-'+modeloNome(storyModelo())+'</small>';const cv=document.createElement('canvas');cv.className='pv';cv.width=1080;cv.height=1920;cv.getContext('2d').drawImage(c,0,0);w.appendChild(cv);$('grid7').appendChild(w)});
   const tot=1+S.more.length,fill=gs.length*3-tot;
   $('m7').innerHTML='<b>'+gs.length+' stories gerados ✓</b> ('+tot+' fotos'+(fill?', '+fill+' repetida(s) para completar o último':'')+')';
   $('ctl7').hidden=false;
@@ -520,7 +523,8 @@ $('b7').onclick=async()=>{
 $('v7').onclick=()=>{mark('s7');unlock('s8');unlock('s9');$('r7').classList.remove('open');buildDl8()};
 $('e7').onclick=()=>$('r7').classList.toggle('open');
 $('s_r7').onclick=()=>{const t=$('t7').value.trim();if(!t)return;relato(7,t);$('t7').value='';$('r7').classList.remove('open');setBadge('s7','Erro relatado')};
-const sname=n=>'card-9x16-'+String(n).padStart(2,'0')+'-'+S.data.codRaw+'.png';
+const sname=n=>'card-9x16-'+String(n).padStart(2,'0')+'-'+S.data.codRaw+'-'+modeloNome(storyModelo())+'.png';
+$('f_smodelo').onchange=()=>{if(STORIES.length){reset('s7');$('ctl7').hidden=true;$('b7').click()}};
 function buildDl8(){
   $('dl8').innerHTML='';
   STORIES.forEach((c,i)=>{const a=document.createElement('a');a.download=sname(i+1);a.href=c.toDataURL('image/png');const im=document.createElement('img');im.src=a.href;a.appendChild(im);a.appendChild(document.createTextNode(sname(i+1)));$('dl8').appendChild(a)});
