@@ -140,7 +140,7 @@ canvas.pv{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 8
 
 /* vídeo */
 .tr{margin-top:16px}.trl{display:block;margin-bottom:6px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:640px){.seg{grid-template-columns:1fr}}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.seg5{grid-template-columns:repeat(5,1fr)}@media(max-width:1000px){.seg5{grid-template-columns:repeat(3,1fr)}}@media(max-width:640px){.seg{grid-template-columns:1fr}}
 .seg button{border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--marinho);padding:12px 14px;text-align:left;font-weight:500;line-height:1.3}
 .seg button b{display:block;font-size:15px}.seg button small{display:block;font-size:12px;color:var(--mut);font-weight:400}
 .seg button.on{background:var(--tint);border-color:var(--azul);box-shadow:0 0 0 3px rgba(0,160,232,.18)}
@@ -260,13 +260,23 @@ footer img{height:30px}
 
 <section class="step locked" id="s9">
   <div class="sh"><div class="num">9</div><h3>Vídeo dos stories</h3><span class="badge">Pendente</span></div>
-  <p class="hint">Junta os stories do Fluxo 3 em um carrossel animado (1080×1920, 30 fps): zoom lento (Ken Burns) em cada story e transição entre eles. Funciona melhor no Chrome ou no Edge.</p>
+  <p class="hint">Junta os stories do Fluxo 3 em um vídeo animado (1080×1920, 30 fps). Escolha o movimento e, quando houver, a transição entre os stories. Funciona melhor no Chrome ou no Edge.</p>
   <div class="grid">
     <label>Segundos por story<input id="vd_dur" type="number" value="3" min="1" max="8" step="0.5"></label>
-    <label>Zoom Ken Burns (%)<input id="vd_zoom" type="number" value="6" min="0" max="15" step="1"></label>
+    <label>Intensidade do movimento (%)<input id="vd_zoom" type="number" value="6" min="0" max="15" step="1"></label>
     <label>Repetições do carrossel<input id="vd_rep" type="number" value="2" min="1" max="5" step="1"></label>
   </div>
-  <div class="tr"><span class="trl">Tipo de transição</span>
+  <div class="tr"><span class="trl">Movimento</span>
+    <input type="hidden" id="vd_mov" value="carrossel">
+    <div class="seg seg5" id="segm9">
+      <button type="button" class="on" data-v="carrossel"><b>Carrossel</b><small>um story empurra o outro para o lado</small></button>
+      <button type="button" data-v="lateral"><b>Panorâmica</b><small>a câmera corre devagar para o lado</small></button>
+      <button type="button" data-v="subida"><b>Subida</b><small>a câmera sobe devagar pelo story</small></button>
+      <button type="button" data-v="parado"><b>Parado</b><small>sem movimento, só a transição</small></button>
+      <button type="button" data-v="zoom"><b>Zoom</b><small>aproximação lenta (o atual)</small></button>
+    </div>
+  </div>
+  <div class="tr" id="trans9"><span class="trl">Tipo de transição</span>
     <input type="hidden" id="vd_estilo" value="flash">
     <div class="seg" id="seg9">
       <button type="button" class="on" data-v="flash"><b>Flash</b><small>corte com clarão branco</small></button>
@@ -608,18 +618,30 @@ $('zip8').onclick=async()=>{
 const ease_sine=p=>-(Math.cos(Math.PI*p)-1)/2, ease_quad=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const an=(a,b,s,e,T,f)=>a+(b-a)*f(cl((T-s)/(e-s)));
-function drawVideoFrame(x,imgs,T,style,dur,zoom){
-  const W=1080,H=1920,n=imgs.length,fade=style==='flash'?0.001:0.4;
+function drawVideoFrame(x,imgs,T,style,dur,zoom,mov){
+  const W=1080,H=1920,n=imgs.length;mov=mov||'zoom';
   x.globalAlpha=1;x.fillStyle='#000';x.fillRect(0,0,W,H);
+  if(mov==='carrossel'){
+    /* cada story fica parado e, no fim do tempo, empurra o próximo para dentro pela direita */
+    const slide=Math.min(0.7,dur*0.3),i=Math.floor(T/dur)%n,t=T-Math.floor(T/dur)*dur;
+    const p=ease_sine(cl((t-(dur-slide))/slide)),off=p*W;
+    x.drawImage(imgs[i],-off,0,W,H);
+    if(p>0)x.drawImage(imgs[(i+1)%n],W-off,0,W,H);
+    return;
+  }
+  const fade=style==='flash'?0.001:0.4;
   for(let i=0;i<n;i++){
     const start=i*dur,end=start+dur;let o=1;
     if(i>0)o*=cl((T-(start-fade))/(2*fade));
     if(i<n-1)o*=cl(((end+fade)-T)/(2*fade));
     if(o<=0)continue;
-    const sc=an(1,1+zoom/100,start-fade,end+fade,T,ease_sine);
-    const pan=an(0,(i%2===0?1:-1)*2,start-fade,end+fade,T,ease_quad);
-    const cw=W/sc,ch=H/sc,cx=W/2-pan/100*W/sc;
-    x.globalAlpha=o;x.drawImage(imgs[i],cx-cw/2,H/2-ch/2,cw,ch,0,0,W,H);
+    const k=cl((T-(start-fade))/(dur+2*fade));
+    let sc=1,cx=W/2,cy=H/2;
+    if(mov==='zoom'){sc=an(1,1+zoom/100,start-fade,end+fade,T,ease_sine);const pan=an(0,(i%2===0?1:-1)*2,start-fade,end+fade,T,ease_quad);cx=W/2-pan/100*W/sc}
+    else if(mov==='lateral'){sc=1+Math.max(zoom,2)/100;const m=(W-W/sc)/2,dir=i%2===0?1:-1;cx=W/2+dir*m*(1-2*ease_sine(k))}
+    else if(mov==='subida'){sc=1+Math.max(zoom,2)/100;const m=(H-H/sc)/2;cy=H/2+m*(1-2*ease_sine(k))}
+    const cw=W/sc,ch=H/sc;
+    x.globalAlpha=o;x.drawImage(imgs[i],cx-cw/2,cy-ch/2,cw,ch,0,0,W,H);
   }
   let ov=0;
   for(let i=1;i<n;i++){const d=Math.abs(T-i*dur);
@@ -629,6 +651,10 @@ function drawVideoFrame(x,imgs,T,style,dur,zoom){
   x.globalAlpha=1;
 }
 let VIDEO_BLOB=null,VIDEO_STYLE='flash';
+$('segm9').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('vd_mov').value=b.dataset.v;[...$('segm9').children].forEach(x=>x.classList.toggle('on',x===b));
+  $('trans9').hidden=b.dataset.v==='carrossel';
+  if(VIDEO_BLOB){$('m9').textContent='Movimento alterado: clique em "Gerar vídeo" para refazer.';$('vwrap').hidden=true;$('s9').classList.remove('done');setBadge('s9','Pendente');$('s10').classList.add('locked');$('s10').classList.remove('done');setBadge('s10','Pendente')}};
+$('trans9').hidden=true;
 $('seg9').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('vd_estilo').value=b.dataset.v;[...$('seg9').children].forEach(x=>x.classList.toggle('on',x===b));
   if(VIDEO_BLOB){$('m9').textContent='Transição alterada: clique em "Gerar vídeo" para refazer.';$('vwrap').hidden=true;$('s9').classList.remove('done');setBadge('s9','Pendente');$('s10').classList.add('locked');$('s10').classList.remove('done');setBadge('s10','Pendente')}};
 $('b9').onclick=async()=>{
@@ -651,7 +677,7 @@ $('b9').onclick=async()=>{
     for(let f=0;f<frames;f++){
       if(err)throw err;
       const T=(f/FPS)%loop;
-      drawVideoFrame(x,STORIES,T,style,dur,zoom);
+      drawVideoFrame(x,STORIES,T,style,dur,zoom,$('vd_mov').value);
       const vf=new VideoFrame(cv,{timestamp:Math.round(f*1e6/FPS),duration:Math.round(1e6/FPS)});
       enc.encode(vf,{keyFrame:f%FPS===0});vf.close();
       while(enc.encodeQueueSize>8)await new Promise(r=>setTimeout(r,5));
@@ -666,7 +692,7 @@ $('b9').onclick=async()=>{
   $('b9').disabled=false;
 };
 $('v9').onclick=()=>{mark('s9');unlock('s10');$('r9').classList.remove('open');
-  const name='stories-'+S.data.codRaw+'-'+VIDEO_STYLE+'.mp4';$('dl10').download=name;$('dl10').href=URL.createObjectURL(VIDEO_BLOB);
+  const mv=$('vd_mov').value,name='stories-'+S.data.codRaw+'-'+(mv==='carrossel'?mv:mv+'-'+VIDEO_STYLE)+'.mp4';$('dl10').download=name;$('dl10').href=URL.createObjectURL(VIDEO_BLOB);
   $('m10').textContent=name+' · '+(VIDEO_BLOB.size/1048576).toFixed(1)+' MB';setBadge('s10','Pronto')};
 $('dl10').addEventListener('click',()=>{mark('s10','Baixado ✓')});
 $('e9').onclick=()=>$('r9').classList.toggle('open');
