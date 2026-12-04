@@ -334,7 +334,8 @@ const local=d=>(d.bairro?d.bairro+' - ':'')+d.cidade;
 
 /* ---------- desenho do card (canvas) ---------- */
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
-function cover(x,img,dx,dy,dw,dh){const s=Math.max(dw/img.width,dh/img.height),w=img.width*s,h=img.height*s;x.save();x.beginPath();x.rect(dx,dy,dw,dh);x.clip();x.drawImage(img,dx+(dw-w)/2,dy+(dh-h)/2,w,h);x.restore()}
+let PHOTO_MOTION=null; /* usado só no vídeo: mexe nas fotos sem tocar nos textos */
+function cover(x,img,dx,dy,dw,dh){const M=PHOTO_MOTION,s=Math.max(dw/img.width,dh/img.height)*(M?M.sc:1),w=img.width*s,h=img.height*s;const ox=M?M.fx*(w-dw)/2:0,oy=M?M.fy*(h-dh)/2:0;x.save();x.beginPath();x.rect(dx,dy,dw,dh);x.clip();x.drawImage(img,dx+(dw-w)/2+ox,dy+(dh-h)/2+oy,w,h);x.restore()}
 function fit(x,txt,font,maxW,start){let s=start;do{x.font=font.replace('{s}',s);if(x.measureText(txt).width<=maxW)break;s-=2}while(s>20);return s}
 /* quebra o texto em linhas que caibam em maxW */
 function wrap(x,txt,maxW){const ws=txt.split(/\s+/);const ls=[];let l='';for(const w of ws){const t=l?l+' '+w:w;if(x.measureText(t).width<=maxW||!l)l=t;else{ls.push(l);l=w}}if(l)ls.push(l);return ls}
@@ -618,7 +619,7 @@ $('zip8').onclick=async()=>{
 const ease_sine=p=>-(Math.cos(Math.PI*p)-1)/2, ease_quad=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const an=(a,b,s,e,T,f)=>a+(b-a)*f(cl((T-s)/(e-s)));
-function drawVideoFrame(x,imgs,T,style,dur,zoom,mov){
+function drawVideoFrame(x,imgs,T,style,dur,zoom,mov,redraw){
   const W=1080,H=1920,n=imgs.length;mov=mov||'zoom';
   x.globalAlpha=1;x.fillStyle='#000';x.fillRect(0,0,W,H);
   if(mov==='carrossel'){
@@ -636,12 +637,14 @@ function drawVideoFrame(x,imgs,T,style,dur,zoom,mov){
     if(i<n-1)o*=cl(((end+fade)-T)/(2*fade));
     if(o<=0)continue;
     const k=cl((T-(start-fade))/(dur+2*fade));
-    let sc=1,cx=W/2,cy=H/2;
-    if(mov==='zoom'){sc=an(1,1+zoom/100,start-fade,end+fade,T,ease_sine);const pan=an(0,(i%2===0?1:-1)*2,start-fade,end+fade,T,ease_quad);cx=W/2-pan/100*W/sc}
-    else if(mov==='lateral'){sc=1+Math.max(zoom,2)/100;const m=(W-W/sc)/2,dir=i%2===0?1:-1;cx=W/2+dir*m*(1-2*ease_sine(k))}
-    else if(mov==='subida'){sc=1+Math.max(zoom,2)/100;const m=(H-H/sc)/2;cy=H/2+m*(1-2*ease_sine(k))}
-    const cw=W/sc,ch=H/sc;
-    x.globalAlpha=o;x.drawImage(imgs[i],cx-cw/2,cy-ch/2,cw,ch,0,0,W,H);
+    /* o movimento acontece dentro das fotos: textos, faixas e quadros ficam parados */
+    let sc=1,fx=0,fy=0;
+    if(mov==='zoom'){sc=an(1,1+zoom/100,start-fade,end+fade,T,ease_sine);fx=an(0,(i%2===0?1:-1)*.5,start-fade,end+fade,T,ease_quad)}
+    else if(mov==='lateral'){sc=1+Math.max(zoom,2)/100;fx=(i%2===0?1:-1)*(1-2*ease_sine(k))}
+    else if(mov==='subida'){sc=1+Math.max(zoom,2)/100;fy=-(1-2*ease_sine(k))}
+    x.globalAlpha=o;
+    if(sc===1&&!fx&&!fy||!redraw)x.drawImage(imgs[i],0,0,W,H);
+    else x.drawImage(redraw(i,{sc,fx,fy}),0,0,W,H);
   }
   let ov=0;
   for(let i=1;i<n;i++){const d=Math.abs(T-i*dur);
@@ -674,10 +677,11 @@ $('b9').onclick=async()=>{
     const enc=new VideoEncoder({output:(c,m)=>muxer.addVideoChunk(c,m),error:e=>{err=e}});
     enc.configure(cfg);
     const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+    const GS=storyGroups();const REDRAW=(i,m)=>{PHOTO_MOTION=m;try{return drawStory(S.data,GS[i])}finally{PHOTO_MOTION=null}};
     for(let f=0;f<frames;f++){
       if(err)throw err;
       const T=(f/FPS)%loop;
-      drawVideoFrame(x,STORIES,T,style,dur,zoom,$('vd_mov').value);
+      drawVideoFrame(x,STORIES,T,style,dur,zoom,$('vd_mov').value,REDRAW);
       const vf=new VideoFrame(cv,{timestamp:Math.round(f*1e6/FPS),duration:Math.round(1e6/FPS)});
       enc.encode(vf,{keyFrame:f%FPS===0});vf.close();
       while(enc.encodeQueueSize>8)await new Promise(r=>setTimeout(r,5));
