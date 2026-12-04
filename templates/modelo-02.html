@@ -6,49 +6,47 @@
 <style>
   :root{
     --navy:#1a2e5e;
-    --navy-2:#1f4e79;
+    --navy-texto:#1b2b55;
     --white:#ffffff;
-    --soft:#c9d3e6;
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:'Montserrat',sans-serif;background:var(--navy)}
-  .card{position:relative;width:1080px;height:1350px;overflow:hidden;background:var(--navy);color:var(--white)}
+  body{margin:0;background:var(--navy)}
+  .card{position:relative;width:1080px;height:1350px;overflow:hidden;background:var(--navy);color:var(--white);
+        font-family:'Montserrat',sans-serif}
 
-  /* Foto */
-  .foto{position:absolute;left:0;top:0;width:1080px;height:860px;object-fit:cover;object-position:center top}
-  .fade{position:absolute;left:0;top:440px;width:1080px;height:422px;
-        background:linear-gradient(to bottom,rgba(26,46,94,0) 0%,rgba(26,46,94,.55) 45%,var(--navy) 100%)}
+  /* Foto + transição para o azul */
+  .foto{position:absolute;left:0;top:0;width:1080px;height:1090px;object-fit:cover;object-position:center top}
+  .fade{position:absolute;left:0;top:900px;width:1080px;height:190px;
+        background:linear-gradient(to bottom,rgba(26,46,94,0) 0%,rgba(26,46,94,.35) 45%,rgba(26,46,94,.85) 80%,var(--navy) 100%)}
 
-  /* Código */
-  .codigo{position:absolute;top:48px;left:56px;display:flex;align-items:center;gap:10px;
-          background:var(--navy);padding:14px 26px;border-radius:999px;
-          font-weight:700;font-size:26px;letter-spacing:.06em}
-  .codigo span{font-weight:500;color:var(--soft)}
+  /* Topo */
+  .codigo{position:absolute;top:28px;left:0;right:0;text-align:center;
+          font-weight:500;font-size:32px;letter-spacing:-.01em;color:var(--navy-texto)}
+  .codigo b{font-weight:600}
+  .chamada{position:absolute;top:78px;left:42px;right:42px;height:56px;border-radius:999px;
+           background:var(--navy);display:flex;align-items:center;justify-content:center;
+           font-weight:500;font-size:30px;letter-spacing:.07em;color:var(--white)}
 
-  /* Conteúdo */
-  .conteudo{position:absolute;left:56px;right:56px;top:640px;display:flex;flex-direction:column;gap:28px}
-  .local{display:flex;align-items:center;gap:12px;font-weight:600;font-size:28px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
-  .local svg{width:30px;height:30px;flex:none}
-  h1{margin:0;font-weight:800;font-size:58px;line-height:1.08;text-transform:uppercase;letter-spacing:-.01em;
-     text-shadow:0 2px 18px rgba(10,20,45,.45)}
+  /* Título */
+  .titulo{position:absolute;left:40px;right:40px;top:972px;margin:0;text-align:center;
+          font-family:'Poppins',sans-serif;font-weight:700;font-size:42px;line-height:1.24;text-transform:uppercase;
+          letter-spacing:-.01em;color:var(--white);
+          -webkit-text-stroke:2px var(--navy);paint-order:stroke fill;
+          text-shadow:0 3px 10px rgba(15,25,55,.55)}
 
-  .linha{display:flex;align-items:stretch;gap:20px;margin-top:8px}
-  .item{flex:1;display:flex;align-items:center;gap:16px;padding:22px 24px;border-radius:20px;
-        background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.18)}
-  .item svg{width:44px;height:44px;flex:none}
-  .item b{display:block;font-size:34px;font-weight:800;line-height:1}
-  .item small{display:block;font-size:20px;font-weight:500;color:var(--soft);margin-top:6px;text-transform:uppercase;letter-spacing:.06em}
-
-  .preco{display:flex;align-items:baseline;justify-content:space-between;gap:24px;
-         padding-top:26px;border-top:1.5px solid rgba(255,255,255,.18)}
-  .preco small{font-size:24px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
-  .preco strong{font-size:78px;font-weight:800;letter-spacing:-.02em;line-height:1}
-
-  /* Chamada */
-  .cta{position:absolute;left:56px;right:56px;bottom:52px;height:92px;border-radius:999px;
-       background:var(--white);color:var(--navy);display:flex;align-items:center;justify-content:center;gap:16px;
-       font-weight:700;font-size:29px}
-  .cta svg{width:34px;height:34px}
+  /* Barra de informações */
+  .barra{position:absolute;left:48px;right:48px;top:1084px;height:186px;border-radius:93px;
+         background:linear-gradient(to bottom,rgba(214,221,235,.62) 0%,rgba(120,138,178,.38) 45%,rgba(26,46,94,.15) 100%);
+         box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35);
+         display:grid;grid-template-columns:repeat(3,130px) 2px 1fr;align-items:center;column-gap:22px;padding:0 48px 0 54px}
+  .item{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+  .item svg{width:60px;height:60px}
+  .item span{font-weight:500;font-size:22px;line-height:1.2}
+  .item span b{display:block;font-weight:700;font-size:26px}
+  .divisor{width:2px;height:96px;background:rgba(255,255,255,.85);justify-self:center}
+  .valor{display:flex;flex-direction:column;align-items:center;gap:14px;padding-left:12px}
+  .valor strong{font-style:italic;font-weight:800;font-size:52px;letter-spacing:-.01em;line-height:1;white-space:nowrap}
+  .valor span{font-weight:700;font-size:26px;text-transform:uppercase;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -56,39 +54,29 @@
   <img class="foto" src="{{foto}}" alt="">
   <div class="fade"></div>
 
-  <div class="codigo">CÓDIGO <span>{{codigo}}</span></div>
+  <div class="codigo">CÓDIGO: <b>{{codigo}}</b></div>
+  <div class="chamada">Clique no botão abaixo para saber mais informações!</div>
 
-  <div class="conteudo">
-    <div class="local">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-      {{bairro}} · {{cidade}}
+  <h1 class="titulo">{{titulo}}</h1>
+
+  <div class="barra">
+    <div class="item">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5.5A1.5 1.5 0 0 1 6.5 4h11A1.5 1.5 0 0 1 19 5.5V10h-1.2V8.6a1.1 1.1 0 0 0-1.1-1.1h-3a1.1 1.1 0 0 0-1.1 1.1V10h-1.2V8.6a1.1 1.1 0 0 0-1.1-1.1h-3a1.1 1.1 0 0 0-1.1 1.1V10H5z"/><path d="M3 12.5A1.5 1.5 0 0 1 4.5 11h15a1.5 1.5 0 0 1 1.5 1.5V19H3z"/></svg>
+      <span><b>{{dormitorios}}</b>Dorms</span>
     </div>
-    <h1>{{titulo}}</h1>
-
-    <div class="linha">
-      <div class="item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6"/><path d="M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 18h18M3 18v2M21 18v2"/><path d="M8 10V8.5h3V10M13 10V8.5h3V10"/></svg>
-        <div><b>{{dormitorios}}</b><small>Dorms</small></div>
-      </div>
-      <div class="item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><path d="M5 11h14"/><circle cx="7.5" cy="13.5" r=".8"/><circle cx="16.5" cy="13.5" r=".8"/><path d="M5 19v1.5M19 19v1.5"/></svg>
-        <div><b>{{vagas}}</b><small>Vagas</small></div>
-      </div>
-      <div class="item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"/><path d="M4 4l6 6M20 20l-6-6"/></svg>
-        <div><b>{{area}} m²</b><small>Área</small></div>
-      </div>
+    <div class="item">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6.6 5.2A2 2 0 0 1 8.5 4h7a2 2 0 0 1 1.9 1.2L19 9h.8a1 1 0 0 1 0 2h-.3c.9.6 1.5 1.6 1.5 2.8V18a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-1H6.5v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4.2c0-1.2.6-2.2 1.5-2.8h-.3a1 1 0 0 1 0-2H5zM8.4 6l-1.3 3.5h9.8L15.6 6zM6.5 12.4a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm11 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM10 13h4v1.5h-4z"/></svg>
+      <span><b>{{vagas}}</b>Vagas</span>
     </div>
-
-    <div class="preco">
-      <small>Valor de venda</small>
+    <div class="item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5V20h17.5"/><path d="M2.6 4 4 2.5 5.4 4M20 18.6l1.5 1.4-1.5 1.4"/><path d="M7.5 17v-5.2M7.5 13.3c0-1.2.8-1.8 1.7-1.8s1.6.6 1.6 1.8V17M10.8 13.3c0-1.2.8-1.8 1.7-1.8s1.6.6 1.6 1.8V17"/><path d="M15.4 7.6c.2-.7.8-1.1 1.5-1.1.8 0 1.4.5 1.4 1.3 0 1-1.2 1.6-2.9 3.1h3"/></svg>
+      <span><b>{{area}}</b>m²</span>
+    </div>
+    <div class="divisor"></div>
+    <div class="valor">
       <strong>{{preco}}</strong>
+      <span>{{bairro}} - {{cidade}}</span>
     </div>
-  </div>
-
-  <div class="cta">
-    Clique no botão abaixo para saber mais
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
   </div>
 </div>
 </body>
