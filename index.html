@@ -449,7 +449,8 @@ $('zip').onclick=async()=>{
 function drawStoryT2(d,ph){
   const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,W,H);
-  for(let i=0;i<3;i++)cover(x,ph[i],0,i*503,W,500);
+  /* a 3ª foto desce até depois da onda, para a curva aparecer inteira */
+  for(let i=0;i<3;i++)cover(x,ph[i],0,i*503,W,i<2?500:600);
   /* onda branca */
   const o=525;x.beginPath();x.moveTo(0,933+o);x.bezierCurveTo(140,1000+o,230,1027+o,330,1024+o);x.bezierCurveTo(520,1018+o,700,924+o,900,920+o);x.bezierCurveTo(980,918+o,1040,931+o,1080,945+o);x.lineTo(1080,H);x.lineTo(0,H);x.closePath();x.fillStyle='#fff';x.fill();
   x.font='600 32px Montserrat';const cwid=x.measureText('CÓDIGO: '+d.codRaw).width+44;rr(x,540-cwid/2,38,cwid,50,25);x.fillStyle='rgba(236,238,243,.86)';x.fill();
