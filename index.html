@@ -515,7 +515,7 @@ $('zip').onclick=async()=>{
   if(!window.JSZip){$('m6').textContent='Biblioteca ZIP não carregou (sem internet?). Use os downloads individuais abaixo.';return}
   $('m6').textContent='Gerando ZIP...';const z=new JSZip();
   for(let i=0;i<S.canv.length;i++)z.file(fname(i+1),await blobOf(S.canv[i]));
-  const b=await z.generateAsync({type:'blob'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Cards_'+S.data.codRaw+'.zip';a.click();$('m6').textContent='Download iniciado ✓';mark('s6','Baixado ✓');
+  const b=await z.generateAsync({type:'blob'});if(!await saveFile('Cards_'+S.data.codRaw+'.zip',b)){$('m6').textContent='Download cancelado.';return}$('m6').textContent='Download iniciado ✓';mark('s6','Baixado ✓');
 };
 
 /* ---------- Fluxo 3: stories 9x16 ---------- */
@@ -609,7 +609,7 @@ $('zip8').onclick=async()=>{
   if(!window.JSZip){$('m8').textContent='Biblioteca ZIP não carregou (sem internet?). Use os downloads individuais.';return}
   $('m8').textContent='Gerando ZIP...';const z=new JSZip();
   for(let i=0;i<STORIES.length;i++)z.file(sname(i+1),await blobOf(STORIES[i]));
-  const b=await z.generateAsync({type:'blob'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Stories_'+S.data.codRaw+'.zip';a.click();$('m8').textContent='Download iniciado ✓';mark('s8','Baixado ✓');
+  const b=await z.generateAsync({type:'blob'});if(!await saveFile('Stories_'+S.data.codRaw+'.zip',b)){$('m8').textContent='Download cancelado.';return}$('m8').textContent='Download iniciado ✓';mark('s8','Baixado ✓');
 };
 
 /* ---------- Fluxo 4: vídeo MP4 (carrossel animado) ---------- */
@@ -729,6 +729,21 @@ $('s_r9').onclick=()=>{const t=$('t9').value.trim();if(!t)return;relato(9,t);$('
     sel.addEventListener('change',paint);setInterval(paint,600);paint();
   });
 })();
+</script>
+
+<script>
+/* ---------- downloads: dentro do Claude usa o recurso de downloads; fora dele (arquivo local, Vercel) usa o link normal ---------- */
+let DL=null;(async()=>{try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(_){DL=null}})();
+function dataUrlToBlob(u){const [h,b]=u.split(',');const mime=(h.match(/data:([^;]+)/)||[])[1]||'application/octet-stream';const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:mime})}
+async function saveFile(name,blob){
+  if(DL){try{await DL.save({filename:name,data:blob});return true}catch(e){try{await DL.save({filename:name,data:new Uint8Array(await blob.arrayBuffer())});return true}catch(_){return false}}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();return true;
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[download]');if(!a||!DL)return;e.preventDefault();
+  const blob=a.id==='dl10'&&typeof VIDEO_BLOB!=='undefined'&&VIDEO_BLOB?VIDEO_BLOB:(a.href.startsWith('data:')?dataUrlToBlob(a.href):null);
+  if(blob)saveFile(a.download,blob);
+},true);
 </script>
 </body>
 </html>
