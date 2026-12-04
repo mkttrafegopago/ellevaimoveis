@@ -562,16 +562,10 @@ function drawStoryT1(d,ph){
   x.font='600 30px Montserrat';const ws=items.map(([,t])=>48+12+x.measureText(t).width),tot=ws.reduce((a,b)=>a+b,0)+2*56;let sx=540-tot/2;
   items.forEach(([ic,t],i)=>{x.drawImage(ic,sx,BY+128,48,48);x.textAlign='left';x.fillStyle='#fff';x.fillText(t,sx+60,BY+153);sx+=ws[i]+56});
   x.textAlign='center';const ps=fit(x,d.preco,'italic 800 {s}px Montserrat',900,64);x.font='italic 800 '+ps+'px Montserrat';x.fillText(d.preco,540,BY+238);
-  /* frase entre a 2ª e a 3ª foto, no estilo do título do Teste 01 */
-  x.font='700 46px Poppins';spacing(x,'-0.4px');const tl=wrap(x,d.titulo.toUpperCase(),960).slice(0,3);
-  const th=tl.length*56+44,tyy=1280-th/2;
-  let gb=x.createLinearGradient(0,tyy,0,tyy+th);gb.addColorStop(0,'rgba(26,46,94,.78)');gb.addColorStop(.5,'rgba(26,46,94,.9)');gb.addColorStop(1,'rgba(26,46,94,.78)');x.fillStyle=gb;x.fillRect(0,tyy,W,th);
-  x.fillStyle='rgba(255,255,255,.9)';x.fillRect(0,tyy,W,3);x.fillRect(0,tyy+th-3,W,3);
-  x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
-  tl.forEach((l,k)=>{const y=tyy+22+28+k*56;x.save();x.shadowColor='rgba(15,25,55,.55)';x.shadowBlur=10;x.shadowOffsetY=3;x.strokeStyle='#1a2e5e';x.lineWidth=4;x.strokeText(l,540,y);x.restore();x.fillStyle='#fff';x.fillText(l,540,y)});
-  spacing(x,'0px');
   /* chamada */
-  rr(x,43,1810,994,64,32);x.fillStyle='#1a2e5e';x.fill();x.fillStyle='#fff';x.font='500 30px Montserrat';spacing(x,'1.6px');x.fillText('Clique no botão abaixo para saber mais informações!',540,1843);spacing(x,'0px');
+  /* chamada entre a 2ª e a 3ª foto */
+  x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=18;x.shadowOffsetY=6;rr(x,43,1280-36,994,72,36);x.fillStyle='#1a2e5e';x.fill();x.restore();
+  x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='500 30px Montserrat';spacing(x,'1.6px');x.fillText('Clique no botão abaixo para saber mais informações!',540,1281);spacing(x,'0px');
   return c;
 }
 function storyGroups(){
