@@ -184,5 +184,29 @@
     return c;
   }
 
-  G.INSPIRA = { capa1Feed, capa2Feed, mioloFeed, capaStory, NAVY, TAGLINE, AVISO };
+
+  /* ---------- STORY · MIOLO (1080×1920) ---------- */
+  function mioloStory(d, f, seloImg, i) {
+    const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    const p = f.pares[i || 0];
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    cover(x, p.orig, 0, 0, W, 860, .45);
+    let g = x.createLinearGradient(0, 660, 0, 860); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.6, 'rgba(255,255,255,.88)'); g.addColorStop(1, '#fff');
+    x.fillStyle = g; x.fillRect(0, 660, W, 202);
+    cover(x, p.ia, 0, 975, W, 1808 - 975, .55);
+    g = x.createLinearGradient(0, 974, 0, 1090); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, 973, W, 118);
+    codigo(x, d, 165);
+    const loc = ((d.bairro ? d.bairro + ' - ' : '') + d.cidade).toUpperCase();
+    const ls2 = fit(x, loc, '700 {s}px "League Spartan"', 900, 48, 30);
+    x.font = '700 ' + ls2 + 'px "League Spartan"'; x.fillStyle = NAVY; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(loc, 540, 862);
+    dados(x, d, 914, 540, 86, 34, 50);
+    preco(x, d, 540, 978, 64, 520);
+    selo(x, seloImg, 700, 935, 262, -9);
+    aviso(x, 540, 1772, 24);
+    faixa(x, 1808, 112, 32, 860, W);
+    return c;
+  }
+
+  G.INSPIRA = { capa1Feed, capa2Feed, mioloFeed, capaStory, mioloStory, NAVY, TAGLINE, AVISO };
 })(window);
