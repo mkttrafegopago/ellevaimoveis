@@ -122,11 +122,42 @@
     const loc = (d.bairro ? d.bairro + ' - ' : '') + d.cidade;
     const ls2 = fit(x, loc.toUpperCase(), '700 {s}px "League Spartan"', 820, 48, 30);
     x.font = '700 ' + ls2 + 'px "League Spartan"'; x.fillStyle = NAVY; x.textAlign = 'center'; x.fillText(loc.toUpperCase(), 556, 1126);
-    dados(x, d, 1178, 540, 90, 34, 44);
+    dados(x, d, 1178, 540, 86, 34, 50);
     preco(x, d, 540, 1243, 64, 520);
     selo(x, seloImg, -24, 728, 430, -8);
     return c;
   }
 
-  G.INSPIRA = { capa1Feed, capa2Feed, NAVY, TAGLINE };
+
+  /* aviso sobre a foto feita com IA */
+  const AVISO = '** IMAGEM ILUSTRATIVA | Inspiração para decorar o ambiente';
+  function aviso(x, cx, cy, size) {
+    x.font = '500 ' + size + 'px Montserrat'; sp(x, '-0.3px'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+    x.strokeStyle = NAVY; x.lineWidth = 3.5; x.strokeText(AVISO, cx, cy); x.fillStyle = '#fff'; x.fillText(AVISO, cx, cy); sp(x, '0px');
+  }
+
+  /* ---------- FEED · MIOLO (1080×1350): original em cima, IA embaixo ---------- */
+  function mioloFeed(d, f, seloImg, i) {
+    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    const p = f.pares[i || 0];
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    cover(x, p.orig, 0, 0, W, 600, .45);
+    let g = x.createLinearGradient(0, 440, 0, 600); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.6, 'rgba(255,255,255,.88)'); g.addColorStop(1, '#fff');
+    x.fillStyle = g; x.fillRect(0, 440, W, 162);
+    cover(x, p.ia, 0, 690, W, 1276 - 690, .55);
+    g = x.createLinearGradient(0, 689, 0, 790); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, 688, W, 102);
+    codigo(x, d, 47);
+    selo(x, seloImg, 800, 46, 220, -8);
+    const loc = ((d.bairro ? d.bairro + ' - ' : '') + d.cidade).toUpperCase();
+    const ls2 = fit(x, loc, '700 {s}px "League Spartan"', 900, 48, 30);
+    x.font = '700 ' + ls2 + 'px "League Spartan"'; x.fillStyle = NAVY; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(loc, 540, 576);
+    dados(x, d, 628, 540, 86, 34, 50);
+    preco(x, d, 540, 692, 64, 520);
+    aviso(x, 540, 1228, 24);
+    faixa(x, 1276, 74, 24, 1020, W);
+    return c;
+  }
+
+  G.INSPIRA = { capa1Feed, capa2Feed, mioloFeed, NAVY, TAGLINE, AVISO };
 })(window);
