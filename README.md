@@ -1,6 +1,12 @@
-# Elleva Imóveis · Gerador de Cards
+# Elleva · Gerador de Cards
 
-Site estático (abrir `index.html` no Chrome ou publicar na Vercel) que gera:
+- `index.html`: página de entrada, com a escolha entre **Elleva Imóveis** e **Elleva Inspira**.
+- `imoveis.html`: gerador da Elleva Imóveis (descrito abaixo).
+- `inspira.html`: gerador da Elleva Inspira (em preparação).
+
+## Elleva Imóveis
+
+Site estático (abrir `imoveis.html` no Chrome ou publicar na Vercel) que gera:
 
 - **Cards 4x5 (1080×1350)** no modelo **Modelo 01** (foto inteira, barra azul arredondada) ou **Modelo 02** (onda branca, preço em caixa azul);
 - **Stories 9x16 (1080×1920)** com 3 fotos cada;
