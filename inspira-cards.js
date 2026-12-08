@@ -8,10 +8,12 @@
   const TAGLINE = 'Ambientes pensados para você visualizar cada possibilidade do seu novo lar.';
 
   function rr(x, X, Y, W, H, R) { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
+  /* G.PHOTO_MOTION (só no vídeo): mexe nas fotos sem tocar em textos e selo */
   function cover(x, img, dx, dy, dw, dh, ay) {
-    const s = Math.max(dw / img.width, dh / img.height), w = img.width * s, h = img.height * s;
+    const M = G.PHOTO_MOTION, s = Math.max(dw / img.width, dh / img.height) * (M ? M.sc : 1), w = img.width * s, h = img.height * s;
+    const ox = M ? M.fx * (w - dw) / 2 : 0, oy = M ? M.fy * (h - dh) / 2 : 0;
     x.save(); x.beginPath(); x.rect(dx, dy, dw, dh); x.clip();
-    x.drawImage(img, dx + (dw - w) / 2, dy + (dh - h) * (ay == null ? .5 : ay), w, h); x.restore();
+    x.drawImage(img, dx + (dw - w) / 2 + ox, dy + (dh - h) * (ay == null ? .5 : ay) + oy, w, h); x.restore();
   }
   function wrap(x, txt, maxW) { const ws = txt.split(/\s+/); const ls = []; let l = ''; for (const w of ws) { const t = l ? l + ' ' + w : w; if (x.measureText(t).width <= maxW || !l) l = t; else { ls.push(l); l = w; } } if (l) ls.push(l); return ls; }
   function fit(x, txt, font, maxW, start, min) { let s = start; for (; s > (min || 10); s--) { x.font = font.replace('{s}', s); if (x.measureText(txt).width <= maxW) break; } return s; }

@@ -1,0 +1,103 @@
+<header>
+  <img src="{{LOGO}}" alt="Elleva">
+  <div class="ttl"><h1>Gerador de Cards · Elleva Inspira</h1><p>Capas, miolos, stories e vídeo com antes e depois</p></div>
+  <div class="fmt"><a class="home" href="index.html">← Início</a><span>Feed 4x5 · 1080×1350</span><span>Story 9x16 · 1080×1920</span><span>Vídeo MP4</span></div>
+</header>
+<section class="hero"><div><h2>Vamos montar os cards da Elleva Inspira</h2><p>Siga as etapas na ordem. Cada uma libera a próxima quando você valida.</p></div></section>
+<div class="layout">
+<nav id="nav" aria-label="Etapas"></nav>
+<main>
+
+<div class="flow"><h2>Fluxo 1</h2><span>Dados e capa</span></div>
+
+<section class="step" id="s1">
+  <div class="sh"><div class="num">1</div><h3>Dados do imóvel</h3><span class="badge">Pendente</span></div>
+  <p class="hint">Responda às perguntas abaixo. A cidade já vem preenchida (Gravataí/RS) e só muda se você alterar.</p>
+  <div class="grid">
+    <label>Código do imóvel<input id="f_cod" placeholder="Ex.: 18582" inputmode="numeric"></label>
+    <label>Bairro<input id="f_bairro" placeholder="Ex.: São Vicente"></label>
+    <label>Metragem (m²)<input id="f_m2" placeholder="Ex.: 45" inputmode="numeric"></label>
+    <label>Dormitórios<input id="f_dorm" placeholder="Ex.: 2" inputmode="numeric"></label>
+    <label>Vagas<input id="f_vagas" placeholder="Ex.: 1" inputmode="numeric"></label>
+    <label>Preço (R$)<input id="f_preco" placeholder="Ex.: 189.000" inputmode="numeric"></label>
+    <label style="grid-column:1/-1">Frase de destaque (aparece nas capas)<input id="f_frase" placeholder="Ex.: Praticidade, segurança e tudo o que você precisa por perto"></label>
+    <label>Cidade<input id="f_cidade" value="Gravataí/RS"></label>
+  </div>
+  <div class="row"><button class="primary" id="b1">Confirmar dados</button><span class="status" id="m1"></span></div>
+</section>
+
+<section class="step locked" id="s2">
+  <div class="sh"><div class="num">2</div><h3>Foto da fachada</h3><span class="badge">Pendente</span></div>
+  <p class="hint">Envie <b>apenas 1 imagem</b>: a fachada do imóvel. Ela aparece nas duas capas do feed e na capa do story.</p>
+  <label class="drop"><strong>Clique para escolher a fachada</strong><br>JPG, PNG ou WEBP<input type="file" id="u_cover" accept="image/*" hidden></label>
+  <div class="status" id="m2"></div>
+</section>
+
+<section class="step locked" id="s3">
+  <div class="sh"><div class="num">3</div><h3>Validar a Capa 2</h3><span class="badge">Pendente</span></div>
+  <p class="hint">A Capa 2 usa só a fachada. Confira o código, a frase, o local, os dados e o preço. A Capa 1 aparece na etapa 5, depois que você enviar os pares de fotos.</p>
+  <div class="cover"><canvas class="pv" id="cv_cover" width="1080" height="1350"></canvas>
+    <div>
+      <div class="row" style="margin-top:0"><button class="ok" id="v3">✔ Validar capa</button><button class="warn" id="e3">✎ Relatar erro</button></div>
+      <div class="report" id="r3"><label>Descreva o erro<textarea id="t3" rows="3" placeholder="Ex.: a frase ficou cortada, o preço está errado..."></textarea></label><div class="row"><button class="primary" id="s_r3">Enviar relato</button></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="flow"><h2>Fluxo 2</h2><span>Antes e depois · cards do feed</span></div>
+
+<section class="step locked" id="s4">
+  <div class="sh"><div class="num">4</div><h3>Pares de fotos: original e IA</h3><span class="badge">Pendente</span></div>
+  <p class="hint">Envie as <b>fotos originais</b> e as <b>fotos com IA</b>. Elas formam pares pela ordem dos nomes dos arquivos: a 1ª original com a 1ª IA, e assim por diante. Ajuste com as setas se precisar. Cada par vira um miolo, e o 1º par também entra na Capa 1.</p>
+  <div class="two">
+    <label class="drop"><strong>Fotos originais</strong><br>Como o ambiente é hoje<input type="file" id="u_orig" accept="image/*" multiple hidden></label>
+    <label class="drop ia"><strong>Fotos com IA</strong><br>Como o ambiente pode ficar<input type="file" id="u_ia" accept="image/*" multiple hidden></label>
+  </div>
+  <div class="status" id="m4"></div>
+  <div class="list" id="list4"></div>
+  <div class="row"><button class="primary" id="b4" disabled>Concluir envio das fotos</button></div>
+</section>
+
+<section class="step locked" id="s5">
+  <div class="sh"><div class="num">5</div><h3>Pré-visualização do feed</h3><span class="badge">Pendente</span></div>
+  <p class="hint">Capa 1, Capa 2 e um miolo para cada par (6 por página). Valide ou relate o erro.</p>
+  <div class="tabs" id="tabs5"></div>
+  <div class="pgrid" id="grid5"></div>
+  <div class="row"><button class="ok" id="v5">✔ Validar cards</button><button class="warn" id="e5">✎ Relatar erro</button></div>
+  <div class="report" id="r5"><label>Descreva o erro (cite o nome do card)<textarea id="t5" rows="3"></textarea></label><div class="row"><button class="primary" id="s_r5">Enviar relato</button></div></div>
+</section>
+
+<section class="step locked" id="s6">
+  <div class="sh"><div class="num">6</div><h3>Download do feed</h3><span class="badge">Pendente</span></div>
+  <p class="hint">PNG 1080×1350 px, nomeados <code>inspira-feed-NN-TIPO-CÓDIGO.png</code>.</p>
+  <div class="row" style="margin-top:0"><button class="primary" id="zip">⬇ Baixar todos os cards (ZIP)</button><span class="status" id="m6"></span></div>
+  <div class="dl" id="dl6"></div>
+</section>
+
+<div class="flow"><h2>Fluxo 3</h2><span>Stories 9x16 · opcional</span></div>
+
+<section class="step locked" id="s7">
+  <div class="sh"><div class="num">7</div><h3>Stories 9x16 (1080×1920)</h3><span class="badge">Pendente</span></div>
+  <p class="hint">A capa usa a fachada e o 1º par lado a lado. Depois vem um miolo para cada par, com a original em cima e a IA embaixo.</p>
+  <div class="row" style="margin-top:0"><button class="primary" id="b7">Gerar stories</button><span class="status" id="m7"></span></div>
+  <div class="sgrid" id="grid7"></div>
+  <div id="ctl7" hidden>
+    <div class="row"><button class="ok" id="v7">✔ Validar stories</button><button class="warn" id="e7">✎ Relatar erro</button></div>
+    <div class="report" id="r7"><label>Descreva o erro (cite o nome do story)<textarea id="t7" rows="3"></textarea></label><div class="row"><button class="primary" id="s_r7">Enviar relato</button></div></div>
+  </div>
+</section>
+
+<section class="step locked" id="s8">
+  <div class="sh"><div class="num">8</div><h3>Download dos stories</h3><span class="badge">Pendente</span></div>
+  <p class="hint">PNG 1080×1920 px, nomeados <code>inspira-story-NN-TIPO-CÓDIGO.png</code>.</p>
+  <div class="row" style="margin-top:0"><button class="primary" id="zip8">⬇ Baixar todos os stories (ZIP)</button><span class="status" id="m8"></span></div>
+  <div class="dl" id="dl8"></div>
+</section>
+
+{{VIDEO_SECTIONS}}
+
+<div class="reports" id="reports" hidden><h3>Relatos de erro</h3><ul id="rlist"></ul><button class="ghost" id="copyr">Copiar relatos</button></div>
+
+</main>
+</div>
+<footer><img src="{{LOGO}}" alt=""><span>Elleva Inspira · Gerador de Cards</span></footer>

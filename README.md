@@ -2,7 +2,7 @@
 
 - `index.html`: página de entrada, com a escolha entre **Elleva Imóveis** e **Elleva Inspira**.
 - `imoveis.html`: gerador da Elleva Imóveis (descrito abaixo).
-- `inspira.html`: gerador da Elleva Inspira (em preparação).
+- `inspira.html`: gerador da Elleva Inspira (feed: Capa 1, Capa 2 e um miolo por par de fotos original + IA; story: capa e miolos; vídeo). É montado por `python scripts/build_inspira.py` a partir do `imoveis.html` e do `inspira-cards.js`.
 
 ## Elleva Imóveis
 
