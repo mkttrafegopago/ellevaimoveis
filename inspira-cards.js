@@ -159,5 +159,30 @@
     return c;
   }
 
-  G.INSPIRA = { capa1Feed, capa2Feed, mioloFeed, NAVY, TAGLINE, AVISO };
+
+  /* ---------- STORY · CAPA (1080×1920) ---------- */
+  function capaStory(d, f, seloImg) {
+    const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    cover(x, f.fachada, 0, 0, W, 860, .35);
+    let g = x.createLinearGradient(0, 680, 0, 862); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.6, 'rgba(255,255,255,.86)'); g.addColorStop(1, '#fff');
+    x.fillStyle = g; x.fillRect(0, 680, W, 184);
+    const p = f.pares[0], PY = 1066, PH = 1808 - PY;
+    cover(x, p.orig, 0, PY, 523, PH); cover(x, p.ia, 527, PY, 553, PH);
+    x.fillStyle = '#fff'; x.fillRect(523, PY, 4, PH);
+    g = x.createLinearGradient(0, PY, 0, PY + 110); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, PY - 1, W, 111);
+    codigo(x, d, 165);
+    x.font = '700 38px "League Spartan"'; sp(x, '-0.3px');
+    const ls = wrap(x, d.frase.toUpperCase(), 640).slice(0, 3);
+    x.fillStyle = NAVY; x.textAlign = 'right'; x.textBaseline = 'middle';
+    const fy = 948 - (ls.length - 1) * 43;
+    ls.forEach((l, i) => x.fillText(l, 1025, fy + i * 43)); sp(x, '0px');
+    preco(x, d, 707, 1024, 76, 520);
+    selo(x, seloImg, 30, 822, 410, -8);
+    faixa(x, 1808, 112, 32, 860, W);
+    return c;
+  }
+
+  G.INSPIRA = { capa1Feed, capa2Feed, mioloFeed, capaStory, NAVY, TAGLINE, AVISO };
 })(window);
