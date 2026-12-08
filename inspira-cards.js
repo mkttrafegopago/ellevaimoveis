@@ -35,7 +35,7 @@
   function preco(x, d, cx, cy, size, maxW) {
     const s = fit(x, d.preco, '700 {s}px "League Spartan"', maxW, size, 40);
     x.font = '700 ' + s + 'px "League Spartan"'; sp(x, '-1.5px');
-    const w = x.measureText(d.preco).width + 64, h = Math.round(s * 1.22);
+    const w = x.measureText(d.preco).width + 52, h = Math.round(s * 1.22);
     x.save(); x.shadowColor = 'rgba(10,25,60,.28)'; x.shadowBlur = 16; x.shadowOffsetY = 5;
     rr(x, cx - w / 2, cy - h / 2, w, h, 22); x.fillStyle = NAVY; x.fill(); x.restore();
     x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(d.preco, cx, cy + s * .06); sp(x, '0px');
@@ -45,6 +45,32 @@
     if (!img) return; const H = W * img.height / img.width;
     x.save(); x.translate(X + W / 2, Y + H / 2); x.rotate((ang || 0) * Math.PI / 180);
     x.shadowColor = 'rgba(10,25,60,.25)'; x.shadowBlur = 18; x.shadowOffsetY = 6; x.drawImage(img, -W / 2, -H / 2, W, H); x.restore();
+  }
+
+
+  /* ícones (viewBox 24) desenhados direto no canvas */
+  const IC = {
+    area: ['M21 3V21H3z M17.2 11.6v5.6h-5.6z'],
+    cama: ['M5 5.5A1.5 1.5 0 0 1 6.5 4h11A1.5 1.5 0 0 1 19 5.5V10h-1.2V8.6a1.1 1.1 0 0 0-1.1-1.1h-3a1.1 1.1 0 0 0-1.1 1.1V10h-1.2V8.6a1.1 1.1 0 0 0-1.1-1.1h-3a1.1 1.1 0 0 0-1.1 1.1V10H5z M3 12.5A1.5 1.5 0 0 1 4.5 11h15a1.5 1.5 0 0 1 1.5 1.5V19H3z'],
+    carro: ['M6.6 5.2A2 2 0 0 1 8.5 4h7a2 2 0 0 1 1.9 1.2L19 9h.8a1 1 0 0 1 0 2h-.3c.9.6 1.5 1.6 1.5 2.8V18a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-1H6.5v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4.2c0-1.2.6-2.2 1.5-2.8h-.3a1 1 0 0 1 0-2H5zM8.4 6l-1.3 3.5h9.8L15.6 6zM6.5 12.4a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm11 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM10 13h4v1.5h-4z']
+  };
+  function icone(x, nome, X, Y, S, cor) {
+    x.save(); x.translate(X, Y); x.scale(S / 24, S / 24); x.fillStyle = cor || NAVY;
+    x.fill(new Path2D(IC[nome][0]), 'evenodd');
+    if (nome === 'area') { x.strokeStyle = '#fff'; x.lineWidth = 1; x.beginPath(); for (let i = 0; i < 4; i++) { const t = 8 + i * 3; x.moveTo(t, 21 - (t - 3) + 1.2); x.lineTo(t + 1.6, 21 - (t - 3) + 2.8); } x.stroke(); }
+    x.restore();
+  }
+  /* linha com m², dorms e vagas, centrada em cx */
+  function dados(x, d, cy, cx, gap, size, icon) {
+    const its = [['area', d.m2 + ' m²'], ['cama', d.dorm + (d.dorm === '1' ? ' dorm' : ' dorms')], ['carro', d.vagas + (d.vagas === '1' ? ' vaga' : ' vagas')]];
+    x.font = '400 ' + size + 'px Montserrat'; sp(x, '0px');
+    const ws = its.map(([, t]) => icon + 12 + x.measureText(t).width), tot = ws.reduce((a, b) => a + b, 0) + gap * 2;
+    let sx = cx - tot / 2;
+    its.forEach(([ic, t], i) => {
+      icone(x, ic, sx, cy - icon / 2, icon);
+      x.fillStyle = '#161a26'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(t, sx + icon + 12, cy + 1);
+      sx += ws[i] + gap;
+    });
   }
 
   /* ---------- FEED · CAPA 1 (1080×1350) ---------- */
@@ -74,5 +100,33 @@
     return c;
   }
 
-  G.INSPIRA = { capa1Feed, NAVY, TAGLINE };
+
+  /* ---------- FEED · CAPA 2 (1080×1350): só a fachada ---------- */
+  function capa2Feed(d, f, seloImg) {
+    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    cover(x, f.fachada, 0, 0, W, 1110, .3);
+    const g = x.createLinearGradient(0, 960, 0, 1112); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.55, 'rgba(255,255,255,.8)'); g.addColorStop(1, '#fff');
+    x.fillStyle = g; x.fillRect(0, 960, W, 153);
+    /* código: branco com sombra leve, como no modelo */
+    x.save(); x.font = '500 34px Montserrat'; sp(x, '-0.5px'); x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.shadowColor = 'rgba(0,20,60,.55)'; x.shadowBlur = 6; x.shadowOffsetY = 1; x.fillStyle = '#fff'; x.fillText('CÓDIGO: ' + d.cod, 540, 47); x.restore(); sp(x, '0px');
+    /* frase: azul com contorno branco, alinhada à direita */
+    x.font = '700 38px "League Spartan"'; sp(x, '-0.3px');
+    const ls = wrap(x, d.frase, 570).slice(0, 3);
+    x.textAlign = 'right'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+    const fy = 1056 - (ls.length - 1) * 34;
+    ls.forEach((l, i) => { const y = fy + i * 34; x.strokeStyle = '#fff'; x.lineWidth = 7; x.strokeText(l, 998, y); x.fillStyle = NAVY; x.fillText(l, 998, y); });
+    sp(x, '0px');
+    /* local, dados e preço */
+    const loc = (d.bairro ? d.bairro + ' - ' : '') + d.cidade;
+    const ls2 = fit(x, loc.toUpperCase(), '700 {s}px "League Spartan"', 820, 48, 30);
+    x.font = '700 ' + ls2 + 'px "League Spartan"'; x.fillStyle = NAVY; x.textAlign = 'center'; x.fillText(loc.toUpperCase(), 556, 1126);
+    dados(x, d, 1178, 540, 90, 34, 44);
+    preco(x, d, 540, 1243, 64, 520);
+    selo(x, seloImg, -24, 728, 430, -8);
+    return c;
+  }
+
+  G.INSPIRA = { capa1Feed, capa2Feed, NAVY, TAGLINE };
 })(window);
