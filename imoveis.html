@@ -776,7 +776,7 @@ const carregarScript=src=>new Promise((ok,erro)=>{const s=document.createElement
   document.querySelectorAll('.nuvem-off').forEach(p=>{p.hidden=!!NUVEM});
 })();
 const slugMarca=()=>window.MARCA==='Elleva Inspira'?'inspira':'imoveis';
-const carimbo=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())};
+const carimbo=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'-'+Math.random().toString(36).slice(2,6).padEnd(4,'0')};
 async function salvarNuvem(tipo,btn){
   const msg=btn.parentElement.querySelector('.status');
   if(!NUVEM){msg.textContent='Salvar na nuvem não está disponível aqui. Use o gerador pelo link da Vercel ou do Claude.';return}
@@ -794,8 +794,14 @@ async function salvarNuvem(tipo,btn){
         nome=(window.MARCA==='Elleva Inspira'?'Inspira_':'')+(tipo==='feed'?'Cards_':'Stories_')+S.data.codRaw+'.zip';
       }
       const caminho='envios/'+slugMarca()+'/'+S.data.codRaw+'/'+tipo+'/'+carimbo()+'__'+nome.replace(/[^\w.-]/g,'_');
-      await VBlob.upload(caminho,blob,{access:'public',handleUploadUrl:'api/upload',contentType:tipo==='video'?'video/mp4':'application/zip',multipart:blob.size>8*1048576,
-        onUploadProgress:p=>{msg.textContent='Salvando na nuvem: '+Math.round(p.percentage)+'%'}});
+      try{
+        await VBlob.uploadPresigned(caminho,blob,{access:'public',handleUploadUrl:'api/upload',contentType:tipo==='video'?'video/mp4':'application/zip',multipart:blob.size>8*1048576,
+          onUploadProgress:p=>{msg.textContent='Salvando na nuvem: '+Math.round(p.percentage)+'%'}});
+      }catch(err){
+        /* mostra o motivo que o servidor deu, para facilitar o suporte */
+        let det='';try{const r=await fetch('api/upload',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'blob.generate-presigned-url',payload:{pathname:caminho,clientPayload:null,multipart:false}})});if(!r.ok)det=(await r.json().catch(()=>({}))).error||('erro '+r.status)}catch(_){}
+        throw new Error((err&&err.message||err)+(det?' — '+det:''));
+      }
     }else{
       const out=[];
       for(let i=0;i<arqs.length;i++){
