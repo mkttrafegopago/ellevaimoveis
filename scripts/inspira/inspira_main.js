@@ -146,3 +146,11 @@ $('zip8').onclick=async()=>{
   for(let i=0;i<STORIES.length;i++)z.file(sname(i+1),await blobOf(STORIES[i]));
   const b=await z.generateAsync({type:'blob'});if(!await saveFile('Inspira_Stories_'+S.data.codRaw+'.zip',b)){$('m8').textContent='Download cancelado.';return}$('m8').textContent='Download iniciado ✓';mark('s8','Baixado ✓');
 };
+
+/* arquivos que o botão ☁ Salvar na nuvem envia */
+window.MARCA='Elleva Inspira';
+window.ARQUIVOS={
+  feed:async()=>{const o=[];for(let i=0;i<S.feed.length;i++)o.push({nome:fname(i+1,S.feed[i].tipo),blob:await blobOf(S.feed[i].c)});return o},
+  stories:async()=>{const o=[];for(let i=0;i<STORIES.length;i++)o.push({nome:sname(i+1),blob:await blobOf(STORIES[i])});return o},
+  video:async()=>VIDEO_BLOB?[{nome:$('dl10').download,blob:VIDEO_BLOB}]:[]
+};
