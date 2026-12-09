@@ -1,0 +1,9 @@
+{
+  "name": "ellevaimoveis",
+  "private": true,
+  "type": "module",
+  "description": "Gerador de cards Elleva (site estático) com armazenamento de arquivos na Vercel Blob",
+  "dependencies": {
+    "@vercel/blob": "2.9.0"
+  }
+}

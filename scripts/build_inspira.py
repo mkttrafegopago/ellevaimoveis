@@ -44,6 +44,12 @@ old = "const GS=storyGroups();const REDRAW=(i,m)=>{PHOTO_MOTION=m;try{return dra
 assert old in video_js
 video_js = video_js.replace(old, "const REDRAW=(i,m)=>{window.PHOTO_MOTION=m;try{return drawStorySpec(SPECS[i])}finally{window.PHOTO_MOTION=null}};")
 video_js = video_js.replace("name='stories-'+S.data.codRaw", "name='inspira-stories-'+S.data.codRaw")
+# o bloco de arquivos para a nuvem da Elleva Imóveis não vem junto (a Inspira tem o seu)
+i = video_js.find('/* arquivos que o botão ☁ Salvar na nuvem envia */')
+if i >= 0:
+    j = video_js.index('};', video_js.index('window.ARQUIVOS', i)) + 2
+    video_js = video_js[:i] + video_js[j:]
+assert 'Elleva Imóveis' not in video_js
 assert "inspira-stories-" in video_js
 
 scripts = re.findall(r'<script>\s*/\* ---------- (?:novo layout|downloads).*?</script>', src, flags=re.S)

@@ -237,7 +237,7 @@ footer img{height:30px}
   <div class="sh"><div class="num">6</div><h3>Download do feed</h3><span class="badge">Pendente</span></div>
   <p class="hint">PNG 1080×1350 px, nomeados <code>inspira-feed-NN-TIPO-CÓDIGO.png</code>.</p>
   <div class="row" style="margin-top:0"><button class="primary" id="zip">⬇ Baixar todos os cards (ZIP)</button><button class="ghost nuvem" data-tipo="feed" hidden>☁ Salvar na nuvem</button><span class="status" id="m6"></span></div>
-  <p class="hint nuvem-off" style="margin:10px 0 0;font-size:13px">Para baixar em outro computador: abra o gerador pelo link do Claude e use <b>☁ Salvar na nuvem</b>.</p>
+  <p class="hint nuvem-off" style="margin:10px 0 0;font-size:13px">Para baixar em outro computador, abra o gerador pelo link da Vercel ou do Claude e use <b>☁ Salvar na nuvem</b>.</p>
   <div class="dl" id="dl6"></div>
 </section>
 
@@ -770,13 +770,7 @@ $('v9').onclick=()=>{mark('s9');unlock('s10');$('r9').classList.remove('open');
   const mv=$('vd_mov').value,name='inspira-stories-'+S.data.codRaw+'-'+(mv==='carrossel'?mv:mv+'-'+VIDEO_STYLE)+'.mp4';$('dl10').download=name;$('dl10').href=URL.createObjectURL(VIDEO_BLOB);
   $('m10').textContent=name+' · '+(VIDEO_BLOB.size/1048576).toFixed(1)+' MB';setBadge('s10','Pronto')};
 $('dl10').addEventListener('click',()=>{mark('s10','Baixado ✓')});
-/* arquivos que o botão ☁ Salvar na nuvem envia */
-window.MARCA='Elleva Imóveis';
-window.ARQUIVOS={
-  feed:async()=>{const o=[];for(let i=0;i<S.canv.length;i++)o.push({nome:fname(i+1),blob:await blobOf(S.canv[i])});return o},
-  stories:async()=>{const o=[];for(let i=0;i<STORIES.length;i++)o.push({nome:sname(i+1),blob:await blobOf(STORIES[i])});return o},
-  video:async()=>VIDEO_BLOB?[{nome:$('dl10').download,blob:VIDEO_BLOB}]:[]
-};
+
 
 $('e9').onclick=()=>$('r9').classList.toggle('open');
 $('s_r9').onclick=()=>{const t=$('t9').value.trim();if(!t)return;relato(9,t);$('t9').value='';$('r9').classList.remove('open');setBadge('s9','Erro relatado')};
@@ -826,27 +820,53 @@ document.addEventListener('click',e=>{
   if(blob)saveFile(a.download,blob);
 },true);
 
-/* ---------- nuvem: salvar os arquivos para baixar em outro computador (só no link do Claude, com a conta conectada) ---------- */
+/* ---------- nuvem: salvar os arquivos para baixar em outro computador ----------
+   No link do Claude: guarda no próprio Claude (conta conectada).
+   Na Vercel (ellevaimoveis.vercel.app): guarda na Vercel Blob, aberto para quem tem o link. */
 let NUVEM=null;
+const carregarScript=src=>new Promise((ok,erro)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=erro;document.head.appendChild(s)});
 (async()=>{
-  try{if(window.claude&&claude.use){const [db,assets]=await Promise.all([claude.use('db'),claude.use('assets')]);if(db&&assets)NUVEM={db,assets}}}catch(_){NUVEM=null}
+  try{
+    if(window.claude&&claude.use){const [db,assets]=await Promise.all([claude.use('db'),claude.use('assets')]);if(db&&assets)NUVEM={modo:'claude',db,assets}}
+    else if(/^https?:$/.test(location.protocol)){
+      const r=await fetch('api/arquivos',{method:'GET',cache:'no-store'});
+      if(r.ok){await carregarScript('vendor/blob-client.js');if(window.VBlob)NUVEM={modo:'vercel'}}
+    }
+  }catch(_){NUVEM=null}
   document.querySelectorAll('.nuvem').forEach(b=>{b.hidden=!NUVEM});
   document.querySelectorAll('.nuvem-off').forEach(p=>{p.hidden=!!NUVEM});
 })();
+const slugMarca=()=>window.MARCA==='Elleva Inspira'?'inspira':'imoveis';
+const carimbo=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())};
 async function salvarNuvem(tipo,btn){
   const msg=btn.parentElement.querySelector('.status');
-  if(!NUVEM){msg.textContent='Para salvar na nuvem, abra o gerador pelo link do Claude, com sua conta conectada.';return}
+  if(!NUVEM){msg.textContent='Salvar na nuvem não está disponível aqui. Use o gerador pelo link da Vercel ou do Claude.';return}
   let arqs;try{arqs=await window.ARQUIVOS[tipo]()}catch(_){arqs=[]}
   if(!arqs||!arqs.length){msg.textContent='Não há arquivos prontos para salvar.';return}
-  btn.disabled=true;const out=[];
+  btn.disabled=true;
   try{
-    for(let i=0;i<arqs.length;i++){
-      msg.textContent='Salvando na nuvem: '+(i+1)+' de '+arqs.length+'...';
-      const r=await NUVEM.assets.upload(arqs[i].blob);
-      out.push({nome:arqs[i].nome,asset:r.id,bytes:r.sizeBytes||arqs[i].blob.size});
+    if(NUVEM.modo==='vercel'){
+      /* um ZIP por envio (o vídeo vai como MP4) */
+      let nome,blob;
+      if(tipo==='video'){nome=arqs[0].nome;blob=arqs[0].blob}
+      else{
+        if(!window.JSZip)throw new Error('a biblioteca de ZIP não carregou');
+        msg.textContent='Montando o ZIP...';const z=new JSZip();arqs.forEach(a=>z.file(a.nome,a.blob));blob=await z.generateAsync({type:'blob'});
+        nome=(window.MARCA==='Elleva Inspira'?'Inspira_':'')+(tipo==='feed'?'Cards_':'Stories_')+S.data.codRaw+'.zip';
+      }
+      const caminho='envios/'+slugMarca()+'/'+S.data.codRaw+'/'+tipo+'/'+carimbo()+'__'+nome.replace(/[^\w.-]/g,'_');
+      await VBlob.upload(caminho,blob,{access:'public',handleUploadUrl:'api/upload',contentType:tipo==='video'?'video/mp4':'application/zip',multipart:blob.size>8*1048576,
+        onUploadProgress:p=>{msg.textContent='Salvando na nuvem: '+Math.round(p.percentage)+'%'}});
+    }else{
+      const out=[];
+      for(let i=0;i<arqs.length;i++){
+        msg.textContent='Salvando na nuvem: '+(i+1)+' de '+arqs.length+'...';
+        const r=await NUVEM.assets.upload(arqs[i].blob);
+        out.push({nome:arqs[i].nome,asset:r.id,bytes:r.sizeBytes||arqs[i].blob.size});
+      }
+      const id=new Date().toISOString().replace(/\D/g,'').slice(0,14)+'-'+Math.random().toString(36).slice(2,7);
+      await NUVEM.db.doc('envios/'+id).set({marca:window.MARCA,cod:S.data.codRaw,tipo,criadoEm:new Date().toISOString(),arquivos:out});
     }
-    const id=new Date().toISOString().replace(/\D/g,'').slice(0,14)+'-'+Math.random().toString(36).slice(2,7);
-    await NUVEM.db.doc('envios/'+id).set({marca:window.MARCA,cod:S.data.codRaw,tipo,criadoEm:new Date().toISOString(),arquivos:out});
     msg.innerHTML='<b>Salvo na nuvem ✓</b> Em outro computador, abra <b>Arquivos salvos</b> na página inicial do gerador.';
   }catch(e){msg.innerHTML='<span style="color:var(--err)">Não foi possível salvar na nuvem: '+String(e&&e.message||e).replace(/</g,'&lt;')+'</span>'}
   btn.disabled=false;
